@@ -168,6 +168,7 @@ function menu(d) {
     '<div class="menu__head"><h2 id="menu-title">메뉴</h2>',
     '<div class="tabs" role="tablist" aria-label="메뉴 분류">' + tabBtns + "</div></div>",
     panels,
+    '<div class="actions menu__more"><a class="link" href="menu.html">전체 메뉴 한 번에 보기</a></div>',
     "</div></section>",
   ].join("");
 }
