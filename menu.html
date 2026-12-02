@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="format-detection" content="telephone=no" />
+    <title>전체 메뉴 | 바비앤밥</title>
+    <meta name="description" content="춘천 석사동 브런치 카페 바비앤밥의 전체 메뉴와 가격." />
+    <meta name="theme-color" content="#f3eee4" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <!-- DESIGN.md 규칙만으로 만든 페이지입니다. 메뉴와 가격은 js/site-data.js에서 읽습니다. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo&family=IBM+Plex+Sans+KR:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+      .board { padding-block: var(--space-2xl) var(--section-gap); }
+      .board__head {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: var(--gap-columns);
+        align-items: end;
+        padding-bottom: var(--space-xl);
+      }
+      .board__head h1 { font-size: var(--text-display); line-height: 1; }
+      .board__meta { display: grid; gap: var(--space-sm); justify-items: start; }
+      .board__meta p { color: var(--color-ink-2); }
+      .board__jump { display: flex; flex-wrap: wrap; gap: var(--space-2xs); margin: 0; padding: 0; list-style: none; }
+      .board__jump a {
+        display: inline-flex; align-items: center; gap: var(--space-xs);
+        min-height: 44px; padding: 0 var(--space-md);
+        border: 1px solid var(--color-rule); color: var(--color-ink-2);
+        font-weight: 500; text-decoration: none;
+        transition: border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+      }
+      .board__jump a:hover { border-color: var(--color-ink); color: var(--color-ink); }
+      .board__jump a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+      .cat { padding-top: var(--space-2xl); scroll-margin-top: 96px; }
+      .cat__head {
+        display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-lg);
+        padding-bottom: var(--space-md);
+        border-bottom: var(--rule-ink) solid var(--color-rule-ink);
+      }
+      .cat__head h2 { font-size: var(--text-section); }
+      .cat__count { font-size: var(--text-sm); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+
+      .board__note { margin-top: var(--space-2xl); font-size: var(--text-sm); color: var(--color-muted); }
+
+      @media (max-width: 60rem) {
+        .board { padding-top: var(--space-xl); }
+        .board__head { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
+        .footer { padding-bottom: calc(var(--space-2xl) + 80px); }
+      }
+
+      @media print {
+        .nav, .dock, .board__jump, .footer, .skip { display: none !important; }
+        .board { padding-block: 0; }
+        .cat { break-inside: avoid; padding-top: var(--space-lg); }
+        .row { grid-template-columns: minmax(0, 1fr) auto; }
+        .row__img { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">본문으로 건너뛰기</a>
+    <div id="app"></div>
+    <noscript><p class="container noscript">메뉴를 보려면 자바스크립트를 켜 주세요. 전화 033-910-2018</p></noscript>
+    <script src="js/site-data.js"></script>
+    <script>
+      (function () {
+        var ORDER = ["브런치", "밥·포케", "파스타", "커피", "음료"];
+        var d = window.SITE_DATA || (typeof SITE_DATA !== "undefined" ? SITE_DATA : null);
+        var app = document.getElementById("app");
+        if (!d) { app.textContent = "js/site-data.js를 찾지 못했습니다."; return; }
+
+        function esc(v) {
+          return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+        function won(n) { return Number(n).toLocaleString("ko-KR"); }
+        function split(name) {
+          var m = String(name).match(/^(.*?)\(([^)]+)\)\s*$/);
+          return m ? { main: m[1], note: m[2] } : { main: name, note: "" };
+        }
+        function ext(href, label, cls) {
+          return '<a class="' + cls + '" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + "</a>";
+        }
+        function row(it) {
+          var n = split(it.name);
+          var img = it.image
+            ? '<img class="row__img" src="' + esc(it.image) + '" width="96" height="96" alt="" loading="lazy" decoding="async" />'
+            : '<span class="row__img row__img--empty" aria-hidden="true"></span>';
+          return '<li class="row">' + img +
+            '<h3 class="row__name">' + esc(n.main.replace(/~/g, "").trim()) +
+            (n.note ? ' <span class="row__note">' + esc(n.note) + "</span>" : "") + "</h3>" +
+            '<data class="row__price" value="' + esc(it.price) + '">' + won(it.price) + "원</data></li>";
+        }
+
+        var groups = {};
+        d.menu.forEach(function (it) {
+          var c = it.category || "음료";
+          (groups[c] = groups[c] || []).push(it);
+        });
+        var cats = ORDER.filter(function (c) { return groups[c]; })
+          .concat(Object.keys(groups).filter(function (c) { return ORDER.indexOf(c) < 0; }));
+
+        var tel = "tel:" + d.phone;
+        var h = d.hours;
+        var hours = h.open ? h.days + " " + h.open + "–" + h.close : h.days + " " + h.openPending;
+
+        app.innerHTML = [
+          '<header class="nav"><div class="container nav__inner">',
+          '<a class="wordmark" href="index.html" aria-label="' + esc(d.name) + ' 첫 화면으로">' + esc(d.name) + "</a>",
+          '<a class="nav__tel link" href="' + esc(tel) + '">' + esc(d.phone) + "</a>",
+          "</div></header>",
+
+          '<main id="main" tabindex="-1" class="board"><div class="container">',
+          '<div class="board__head">',
+          "<h1>전체 메뉴</h1>",
+          '<div class="board__meta">',
+          "<p>" + esc(hours) + ", " + esc(h.closed) + "</p>",
+          '<ul class="board__jump" aria-label="분류로 이동">' +
+            cats.map(function (c, i) {
+              return '<li><a href="#cat-' + i + '">' + esc(c) + ' <span class="tab__count">' + groups[c].length + "</span></a></li>";
+            }).join("") + "</ul>",
+          "</div></div>",
+
+          cats.map(function (c, i) {
+            return '<section class="cat" id="cat-' + i + '" aria-labelledby="cat-title-' + i + '">' +
+              '<div class="cat__head"><h2 id="cat-title-' + i + '">' + esc(c) + "</h2>" +
+              '<span class="cat__count">' + groups[c].length + "가지</span></div>" +
+              '<ul class="rows">' + groups[c].map(row).join("") + "</ul></section>";
+          }).join(""),
+
+          '<p class="board__note">가격은 매장 사정에 따라 바뀔 수 있습니다. 포장·단체 도시락은 전화로 문의해 주세요.</p>',
+          '<div class="actions" style="margin-top: var(--space-lg)">',
+          '<a class="btn" href="' + esc(tel) + '">전화로 문의</a>',
+          ext(d.links.naverMap, "네이버 지도에서 보기", "link"),
+          "</div>",
+          "</div></main>",
+
+          '<footer class="footer"><div class="container footer__inner">',
+          '<p class="footer__name">' + esc(d.name) + "</p>",
+          '<p class="footer__address">' + esc(d.address) + ", " + esc(d.locationNote) + "</p>",
+          '<ul class="footer__links"><li><a class="footer__link" href="index.html">첫 화면</a></li>' +
+            "<li>" + ext(d.links.instagram, "인스타그램", "footer__link") + "</li>" +
+            "<li>" + ext(d.links.naverMap, "네이버 지도", "footer__link") + "</li></ul>",
+          "</div></footer>",
+
+          '<nav class="dock" aria-label="바로 연결">',
+          '<a class="btn" href="' + esc(tel) + '">전화하기</a>',
+          ext(d.links.naverMap, "지도 열기", "btn btn--quiet"),
+          "</nav>",
+        ].join("");
+      })();
+    </script>
+  </body>
+</html>
