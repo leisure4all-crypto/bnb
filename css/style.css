@@ -242,6 +242,7 @@ figcaption {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+.menu__more { margin-top: var(--space-lg); }
 
 /* ---------- group lunch ---------- */
 
