@@ -134,7 +134,13 @@ figcaption {
 
 /* ---------- hero ---------- */
 
-.hero { padding-block: var(--space-2xl); }
+.hero {
+  padding-block: var(--space-2xl);
+  background:
+    linear-gradient(to top, var(--color-paper), transparent 48%),
+    linear-gradient(90deg, color-mix(in oklab, var(--color-paper) 76%, transparent) 4%, color-mix(in oklab, var(--color-paper) 61%, transparent) 35%, transparent 78%),
+    url('../images/chuncheon-lakeside.webp') 50% 45% / cover no-repeat;
+}
 .hero__grid {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -147,7 +153,7 @@ figcaption {
 .hero h1 { font-size: clamp(3.5rem, 6vw + 1rem, 7rem); line-height: 1; }
 .hero__sub { color: var(--color-ink-2); }
 .hero__copy .actions { margin-top: var(--space-xs); }
-.hero__hours { font-size: var(--text-sm); color: var(--color-muted); }
+.hero__hours { font-size: var(--text-sm); color: var(--color-ink-2); }
 .hero__figure { margin: 0; }
 .photo--hero { width: 100%; height: min(72svh, 680px); min-height: 440px; }
 .photo--hero > img { object-position: 50% 72%; }
@@ -224,15 +230,20 @@ figcaption {
   padding: 0;
   list-style: none;
 }
-.row {
+.row { border-bottom: var(--rule-hair) solid var(--color-rule); break-inside: avoid; }
+.row__summary {
   display: grid;
   grid-template-columns: 96px minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-lg);
   padding-block: var(--space-md);
-  border-bottom: var(--rule-hair) solid var(--color-rule);
-  break-inside: avoid;
+  cursor: pointer;
+  list-style: none;
+  touch-action: manipulation;
 }
+.row__summary::-webkit-details-marker { display: none; }
+.row__summary:focus-visible { outline-offset: -2px; }
+.row__summary:hover .row__name { text-decoration: underline; text-underline-offset: 0.2em; }
 .row__img { width: 96px; height: 96px; object-fit: cover; background: var(--color-paper-2); }
 .row__img--empty { display: block; background: var(--color-paper-2); outline: none; filter: none; }
 .row__name { font: 500 var(--text-lg)/1.3 var(--font-body); letter-spacing: 0; }
@@ -242,7 +253,38 @@ figcaption {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+.row__end { display: grid; justify-items: end; gap: var(--space-xs); }
+.row__affordance { font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
+.row__affordance::after { content: '＋' / ''; margin-inline-start: 0.25em; }
+.row__details[open] .row__affordance::after { content: '−' / ''; }
+.row__ingredients { display: grid; gap: var(--space-2xs); padding: var(--space-md); margin-bottom: var(--space-md); background: var(--color-paper-2); line-height: 1.7; }
+.row__ingredients p + p { color: var(--color-muted); font-size: var(--text-sm); }
+.menu__hint { margin-top: var(--space-sm); color: var(--color-muted); }
 .menu__more { margin-top: var(--space-lg); }
+
+/* ---------- gathering inquiries ---------- */
+
+.inquiry { background: var(--color-paper-2); padding-block: var(--section-gap-s); }
+.inquiry__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; gap: var(--gap-columns); }
+.inquiry__intro { display: grid; gap: var(--space-md); justify-items: start; padding-inline-end: var(--space-lg); }
+.inquiry__intro > p { max-width: 33ch; line-height: 1.75; }
+.inquiry__intro .link { min-height: 44px; }
+.inquiry__note { color: var(--color-muted); font-size: var(--text-sm); }
+.inquiry__form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md) var(--space-lg); border-top: var(--rule-ink) solid var(--color-rule-ink); padding-top: var(--space-lg); }
+.inquiry__field { min-width: 0; display: grid; align-content: start; gap: var(--space-2xs); }
+.inquiry__wide { grid-column: 1 / -1; }
+.inquiry__field input, .inquiry__field select, .inquiry__field textarea { width: 100%; min-width: 0; min-height: 46px; border: 1px solid var(--color-muted); border-radius: 0; background: var(--color-paper); color: var(--color-ink); padding: var(--space-xs) var(--space-sm); scroll-margin-bottom: 85px; }
+.inquiry__field textarea { resize: vertical; }
+.inquiry__field label { font-weight: 500; }
+.inquiry__consent { display: flex; align-items: center; min-height: 44px; gap: var(--space-xs); font-size: var(--text-sm); cursor: pointer; }
+.inquiry__consent input { margin: 0; width: 18px; height: 18px; flex: none; accent-color: var(--color-accent); scroll-margin-bottom: 85px; }
+.inquiry__error, .inquiry__status[data-state='error'] { font-size: var(--text-sm); color: var(--color-error); }
+.inquiry__field [aria-invalid='true'] { border-color: var(--color-error); }
+.inquiry__submit { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-sm); }
+.inquiry__submit button { cursor: pointer; scroll-margin-bottom: 85px; }
+.inquiry__submit button:disabled { cursor: wait; opacity: 0.7; }
+.inquiry__status:not(:empty) { flex-basis: 100%; }
+.inquiry__status[data-state='success'] { border-left: 2px solid var(--color-success); padding-inline-start: var(--space-sm); }
 
 /* ---------- group lunch ---------- */
 
@@ -406,10 +448,16 @@ figcaption {
   .nav__inner { min-height: 60px; justify-content: space-between; }
   .nav__tel { display: inline-flex; }
 
-  .hero { padding-block: var(--space-xl) 0; }
+  .hero {
+    padding-block: var(--space-xl) var(--space-sm);
+    background:
+      linear-gradient(to bottom, color-mix(in oklab, var(--color-paper) 88%, transparent) 4%, color-mix(in oklab, var(--color-paper) 56%, transparent) 48%, var(--color-paper) 99%),
+      url('../images/chuncheon-lakeside.webp') 61% 0% / auto 70% no-repeat;
+  }
   .hero__grid,
   .about__grid,
   .group__head,
+  .inquiry__grid,
   .reviews__grid,
   .visit__grid { grid-template-columns: minmax(0, 1fr); min-height: 0; max-height: none; gap: var(--space-xl); }
   .about__head { padding-right: 0; }
@@ -441,7 +489,7 @@ figcaption {
 }
 
 @media (max-width: 40rem) {
-  .row { grid-template-columns: 72px minmax(0, 1fr) auto; gap: var(--space-md); }
+  .row__summary { grid-template-columns: 72px minmax(0, 1fr) auto; gap: var(--space-md); }
   .row__img { width: 72px; height: 72px; }
   .row__name { font-size: var(--text-md); }
   .row__price { font: 500 var(--text-lg)/1 var(--font-body); }
@@ -450,4 +498,12 @@ figcaption {
   .room--1, .room--2, .room--3, .room--4 { grid-column: 1 / -1; }
   .room__img { height: auto !important; aspect-ratio: 4 / 3; }
   .rail { grid-auto-columns: 70%; }
+  .inquiry__intro h2 br { display: none; }
+  .inquiry__form { column-gap: var(--space-sm); }
+}
+
+@media (max-width: 24rem) {
+  .row__summary { grid-template-columns: 58px minmax(0, 1fr) auto; gap: var(--space-xs); }
+  .row__img { width: 58px; height: 58px; }
+  .inquiry__form { grid-template-columns: 1fr; }
 }

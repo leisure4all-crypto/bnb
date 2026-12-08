@@ -15,6 +15,9 @@ const TAB_ORDER = ["브런치", "밥·포케", "파스타", "커피", "음료"];
   try {
     render(app, SITE_DATA);
     bindTabs(app);
+    bindReservation(app);
+    const anchor = window.location.hash.slice(1);
+    if (anchor) document.getElementById(anchor)?.scrollIntoView();
   } catch (error) {
     app.textContent = "페이지를 표시하지 못했습니다. js/site-data.js 내용을 확인해 주세요.";
     console.error(error);
@@ -56,6 +59,7 @@ function render(app, d) {
     hero(d),
     about(d),
     menu(d),
+    reservation(tel),
     group(d, tel),
     reviews(d),
     space(d),
@@ -72,6 +76,7 @@ function header(d, tel) {
     '<a class="wordmark" href="#top" aria-label="' + esc(d.name) + ', 맨 위로">' + esc(d.name) + "</a>",
     '<nav aria-label="주요 메뉴"><ul class="nav__links">',
     '<li><a href="#menu">메뉴</a></li>',
+    '<li><a href="#reservation">모임 예약 문의</a></li>',
     '<li><a href="#group">단체 도시락</a></li>',
     '<li><a href="#space">공간</a></li>',
     '<li><a href="#reviews">후기</a></li>',
@@ -93,7 +98,7 @@ function hero(d) {
     '<h1 id="hero-title">' + esc(d.name) + "</h1>",
     '<p class="lead hero__sub">' + esc(sub) + "</p>",
     '<div class="actions"><a class="btn" href="#menu">메뉴 보기</a>',
-    ext(d.links.naverMap, "네이버 지도에서 보기", "link"),
+    '<a class="link" href="#reservation">모임 예약 문의</a>',
     "</div>",
     '<p class="hero__hours">' + esc(hoursText(d.hours)) + ", " + esc(d.hours.closed) + "</p>",
     "</div>",
@@ -128,20 +133,6 @@ function splitNote(name) {
   return m ? { main: m[1], note: m[2] } : { main: name, note: "" };
 }
 
-function menuRow(item) {
-  const n = splitNote(item.name);
-  const thumb = item.image
-    ? '<img class="row__img" src="' + esc(item.image) + '" width="96" height="96" alt="" loading="lazy" decoding="async" />'
-    : '<span class="row__img row__img--empty" aria-hidden="true"></span>';
-  return [
-    '<li class="row">',
-    thumb,
-    '<h3 class="row__name">' + esc(n.main) + (n.note ? ' <span class="row__note">' + esc(n.note) + "</span>" : "") + "</h3>",
-    '<data class="row__price" value="' + esc(item.price) + '">' + won(item.price) + "원</data>",
-    "</li>",
-  ].join("");
-}
-
 function menu(d) {
   const groups = {};
   d.menu.forEach((it) => {
@@ -165,7 +156,7 @@ function menu(d) {
     .join("");
   return [
     '<section class="section menu" id="menu" aria-labelledby="menu-title"><div class="container">',
-    '<div class="menu__head"><h2 id="menu-title">메뉴</h2>',
+    '<div class="menu__head"><div><h2 id="menu-title">메뉴</h2><p class="menu__hint">메뉴를 누르면 주요 재료를 볼 수 있어요.</p></div>',
     '<div class="tabs" role="tablist" aria-label="메뉴 분류">' + tabBtns + "</div></div>",
     panels,
     '<div class="actions menu__more"><a class="link" href="menu.html">전체 메뉴 한 번에 보기</a></div>',
