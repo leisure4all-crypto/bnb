@@ -5,7 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="format-detection" content="telephone=no" />
     <title>전체 메뉴 | 바비앤밥</title>
-    <meta name="description" content="춘천 석사동 브런치 카페 바비앤밥의 전체 메뉴와 가격." />
+    <meta name="description" content="춘천 석사동 브런치 카페 바비앤밥의 전체 메뉴와 가격, 주요 재료." />
+    <link rel="canonical" href="https://barbienbob-chuncheon.baze.cloud/menu" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:title" content="전체 메뉴 | 바비앤밥" />
+    <meta property="og:description" content="브런치, 파스타, 포케부터 커피까지. 바비앤밥 메뉴와 가격, 주요 재료를 확인해 보세요." />
+    <meta property="og:url" content="https://barbienbob-chuncheon.baze.cloud/menu" />
+    <meta property="og:image" content="https://barbienbob-chuncheon.baze.cloud/images/og.jpg" />
+    <meta property="og:image:width" content="800" />
+    <meta property="og:image:height" content="400" />
+    <meta property="og:image:alt" content="춘천 호반을 모티브로 한 배경과 바비앤밥 브런치 한 접시" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#f3eee4" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <!-- DESIGN.md 규칙만으로 만든 페이지입니다. 메뉴와 가격은 js/site-data.js에서 읽습니다. -->
@@ -15,7 +26,7 @@
       href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo&family=IBM+Plex+Sans+KR:wght@400;500&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/style.css?v=2" />
     <style>
       .board { padding-block: var(--space-2xl) var(--section-gap); }
       .board__head {
@@ -60,8 +71,9 @@
         .nav, .dock, .board__jump, .footer, .skip { display: none !important; }
         .board { padding-block: 0; }
         .cat { break-inside: avoid; padding-top: var(--space-lg); }
-        .row { grid-template-columns: minmax(0, 1fr) auto; }
+        .row__summary { grid-template-columns: minmax(0, 1fr) auto; }
         .row__img { display: none; }
+        .row__affordance { display: none; }
       }
     </style>
   </head>
@@ -69,7 +81,8 @@
     <a class="skip" href="#main">본문으로 건너뛰기</a>
     <div id="app"></div>
     <noscript><p class="container noscript">메뉴를 보려면 자바스크립트를 켜 주세요. 전화 033-910-2018</p></noscript>
-    <script src="js/site-data.js"></script>
+    <script src="js/site-data.js?v=2"></script>
+    <script src="js/menu-row.js?v=2"></script>
     <script>
       (function () {
         var ORDER = ["브런치", "밥·포케", "파스타", "커피", "음료"];
@@ -80,25 +93,9 @@
         function esc(v) {
           return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
         }
-        function won(n) { return Number(n).toLocaleString("ko-KR"); }
-        function split(name) {
-          var m = String(name).match(/^(.*?)\(([^)]+)\)\s*$/);
-          return m ? { main: m[1], note: m[2] } : { main: name, note: "" };
-        }
         function ext(href, label, cls) {
           return '<a class="' + cls + '" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + "</a>";
         }
-        function row(it) {
-          var n = split(it.name);
-          var img = it.image
-            ? '<img class="row__img" src="' + esc(it.image) + '" width="96" height="96" alt="" loading="lazy" decoding="async" />'
-            : '<span class="row__img row__img--empty" aria-hidden="true"></span>';
-          return '<li class="row">' + img +
-            '<h3 class="row__name">' + esc(n.main.replace(/~/g, "").trim()) +
-            (n.note ? ' <span class="row__note">' + esc(n.note) + "</span>" : "") + "</h3>" +
-            '<data class="row__price" value="' + esc(it.price) + '">' + won(it.price) + "원</data></li>";
-        }
-
         var groups = {};
         d.menu.forEach(function (it) {
           var c = it.category || "음료";
@@ -122,6 +119,7 @@
           "<h1>전체 메뉴</h1>",
           '<div class="board__meta">',
           "<p>" + esc(hours) + ", " + esc(h.closed) + "</p>",
+          '<p class="menu__hint">메뉴를 누르면 주요 재료를 볼 수 있어요.</p>',
           '<ul class="board__jump" aria-label="분류로 이동">' +
             cats.map(function (c, i) {
               return '<li><a href="#cat-' + i + '">' + esc(c) + ' <span class="tab__count">' + groups[c].length + "</span></a></li>";
@@ -132,12 +130,13 @@
             return '<section class="cat" id="cat-' + i + '" aria-labelledby="cat-title-' + i + '">' +
               '<div class="cat__head"><h2 id="cat-title-' + i + '">' + esc(c) + "</h2>" +
               '<span class="cat__count">' + groups[c].length + "가지</span></div>" +
-              '<ul class="rows">' + groups[c].map(row).join("") + "</ul></section>";
+              '<ul class="rows">' + groups[c].map(menuRow).join("") + "</ul></section>";
           }).join(""),
 
           '<p class="board__note">가격은 매장 사정에 따라 바뀔 수 있습니다. 포장·단체 도시락은 전화로 문의해 주세요.</p>',
           '<div class="actions" style="margin-top: var(--space-lg)">',
-          '<a class="btn" href="' + esc(tel) + '">전화로 문의</a>',
+          '<a class="btn" href="index.html#reservation">모임 예약 문의</a>',
+          '<a class="link" href="' + esc(tel) + '">전화로 문의</a>',
           ext(d.links.naverMap, "네이버 지도에서 보기", "link"),
           "</div>",
           "</div></main>",

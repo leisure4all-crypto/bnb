@@ -57,6 +57,7 @@ const SITE_DATA = {
       price: 14900,
       image: "images/menu-brunch.jpg",
       alt: "바비 좋아! 브런치~세트",
+      ingredients: "스크램블에그, 라이스커틀릿",
     },
     {
       name: "바비 좋아! 브런치~",
@@ -65,6 +66,7 @@ const SITE_DATA = {
       price: 12900,
       image: "images/menu-brunch-plate.jpg",
       alt: "바비 좋아! 브런치~",
+      ingredients: "스크램블에그, 라이스커틀릿",
     },
     {
       name: "아보카도명란비빔밥",
@@ -492,3 +494,16 @@ const SITE_DATA = {
     story: "",
   },
 };
+
+// 매장 레시피가 없는 항목은 기존 메뉴명에 드러난 주요 재료만 안내합니다.
+const MENU_HINTS = Object.fromEntries(Object.entries({
+  'menu-avocado-bibimbap': '아보카도, 명란', 'menu-shrimp-poke': '새우', 'menu-chicken-poke': '닭가슴살',
+  'menu-shrimp-aglio': '새우', 'menu-meat-pasta': '미트소스', 'menu-cream-pasta': '크림소스',
+  'menu-seafood-rice': '해물, 밥', 'menu-kimchi-rice': '김치, 밥', 'menu-americano': '커피',
+  'menu-dolce-latte': '연유',
+  'menu-caramel-macchiato': '캐러멜', 'menu-watermelon-juice': '수박', 'menu-passion-ade': '패션후르츠',
+  'menu-grapefruit-ade': '착즙 자몽', 'menu-green-tangerine-ade': '청귤청', 'menu-lemon-ade': '레몬청',
+  'menu-strawberry-ade': '딸기청', 'menu-strawberry-latte': '딸기청', 'menu-green-grape-ade': '청포도',
+  'menu-lemon-tea': '레몬청', 'menu-green-tangerine-tea': '청귤청',
+  'menu-yuja-tea': '유자', 'menu-hot-chocolate': '초콜릿',
+}).map(([file, ingredient]) => [`images/${file}.jpg`, `${ingredient} (메뉴명 기준)`]));
